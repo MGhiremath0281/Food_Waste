@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Menu items{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 m-0">Menu items</h1><a class="btn btn-brand" href="{% url 'inventory:fooditem_create' %}">+ Add menu item</a></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Name</th><th>Unit</th><th>Cost / unit</th><th></th></tr></thead><tbody>
+  {% for i in items %}<tr><td>{{ i.name }}</td><td>{{ i.unit }}</td><td>{{ i.cost_per_unit|money }}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'inventory:fooditem_update' i.pk %}">Edit</a>
+    <a class="btn btn-sm btn-outline-danger" href="{% url 'inventory:fooditem_delete' i.pk %}">Delete</a></td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No menu items yet.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

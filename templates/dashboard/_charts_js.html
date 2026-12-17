@@ -1,0 +1,10 @@
+<script>
+const C = FW.data('chart-data');
+FW.line('cConsumption', C.trend.labels, [{ label: 'Consumed (₹)', data: C.trend.consumption, borderColor: FW.palette.green, backgroundColor: FW.palette.green }]);
+FW.line('cWaste', C.trend.labels, [{ label: 'Wasted (₹)', data: C.trend.waste, borderColor: FW.palette.red, backgroundColor: FW.palette.red }]);
+FW.line('cPva', C.pva.labels, [
+  { label: 'Predicted', data: C.pva.predicted, borderColor: FW.palette.blue, backgroundColor: FW.palette.blue, borderDash: [6, 4] },
+  { label: 'Actual', data: C.pva.actual, borderColor: FW.palette.amber, backgroundColor: FW.palette.amber }
+]);
+FW.bar('cTop', C.top.labels, C.top.values, 'Wasted (₹)', FW.palette.red, true);
+</script>

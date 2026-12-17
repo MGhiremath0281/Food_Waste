@@ -1,0 +1,12 @@
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h6">Consumption trend — value of food consumed (₹/day)</h2><div class="chart-box"><canvas id="cConsumption"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h6">Waste trend — value wasted (₹/day)</h2><div class="chart-box"><canvas id="cWaste"></canvas></div></div></div></div>
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h6 m-0">Predicted vs actual{% if d.charts.pva.item %} — {{ d.charts.pva.item }} ({{ d.charts.pva.unit }}){% endif %}</h2>
+      <form method="get"><select class="form-select form-select-sm" name="item" onchange="this.form.submit()"><option value="">Auto</option>
+        {% for i in d.items %}<option value="{{ i.pk }}" {% if item_id == i.pk %}selected{% endif %}>{{ i.name }}</option>{% endfor %}</select></form></div>
+    <div class="chart-box"><canvas id="cPva"></canvas></div></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-body"><h2 class="h6">Top wasted items (₹, last {{ d.days }} days)</h2><div class="chart-box"><canvas id="cTop"></canvas></div></div></div></div>
+</div>
+{{ d.charts|json_script:"chart-data" }}

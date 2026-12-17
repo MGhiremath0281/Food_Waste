@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Dashboard{% endblock %}
+{% block banner %}{% include "partials/synthetic_banner.html" %}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{{ user.provider_profile.org_name }} <small class="text-muted">· last {{ d.days }} days</small></h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Waste cost</div><div class="value text-danger">{{ d.kpis.waste_cost|money }}</div>
+    <small class="text-muted">{{ d.kpis.waste_pct|floatformat:1 }}% of prepared{% if d.kpis.waste_change != None %} · {% if d.kpis.waste_change <= 0 %}<span class="text-success">▼ {{ d.kpis.waste_change|floatformat:0 }}%</span>{% else %}<span class="text-danger">▲ {{ d.kpis.waste_change|floatformat:0 }}%</span>{% endif %} vs prev.{% endif %}</small></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Meals donated</div><div class="value">{{ d.kpis.meals_donated }}</div><small class="text-muted">collected by NGOs</small></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Est. cost savings</div><div class="value text-success">{{ d.kpis.savings|money }}</div><small class="text-muted">value of food redirected</small></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Pending requests</div><div class="value">{{ d.kpis.pending_requests }}</div>
+    <a class="small" href="{% url 'donation:my_donations' %}?status=REQUESTED">Review</a></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>⏰ Expiry &amp; stock alerts</span><a href="{% url 'inventory:expiry_alerts' %}" class="small">View all</a></div>
+    <div class="card-body">
+      <div class="mb-2"><span class="badge bg-warning text-dark">{{ d.alerts.expiring_count }} expiring ≤ {{ d.alerts.days }}d</span>
+        <span class="badge bg-danger">{{ d.alerts.expired_count }} expired</span> <span class="badge bg-info text-dark">{{ d.alerts.low_count }} low stock</span></div>
+      <ul class="mb-0 small">{% for s in d.alerts.suggestions %}<li>{{ s.text }}</li>{% empty %}<li class="text-muted">No FEFO actions needed.</li>{% endfor %}</ul>
+    </div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>🔮 Tomorrow's predictions</span><a href="{% url 'prediction:plan' %}" class="small">Plan</a></div>
+    <ul class="list-group list-group-flush">{% for p in d.tomorrow_predictions %}<li class="list-group-item d-flex justify-content-between small">
+      <span>{{ p.food_item.name }} · {{ p.get_meal_type_display }}</span><strong>{{ p.recommended_qty|num }} {{ p.food_item.unit }}</strong></li>
+      {% empty %}<li class="list-group-item text-muted small">No plan yet. <a href="{% url 'prediction:plan' %}">Generate tomorrow's plan</a>.</li>{% endfor %}</ul></div></div>
+</div>
+{% include "dashboard/_charts.html" %}
+{% endblock %}
+{% block scripts %}{% include "dashboard/_charts_js.html" %}{% endblock %}

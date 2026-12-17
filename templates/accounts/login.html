@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block mainclass %}py-5{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-side d-none d-md-flex">
+    <div><h2 class="fw-bold">Welcome back 👋</h2><p class="opacity-75">Predict demand, cut waste and feed more people.</p>
+    <ul class="list-unstyled small opacity-75 mb-0"><li>✓ Demand predictions</li><li>✓ Expiry alerts</li><li>✓ Safe donations</li></ul></div>
+  </div>
+  <div class="auth-form">
+    <h1 class="h4 fw-bold mb-1">Log in</h1><p class="text-muted small mb-4">Enter your account details to continue.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="mb-3"><label class="form-label" for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}</div>
+      <div class="mb-3"><label class="form-label" for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-brand w-100 py-2" type="submit">Log in</button>
+    </form>
+    <hr>
+    <div class="small d-flex justify-content-between">
+      <a href="{% url 'accounts:register_provider' %}">Register as provider</a>
+      <a href="{% url 'accounts:register_ngo' %}">Register as NGO</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

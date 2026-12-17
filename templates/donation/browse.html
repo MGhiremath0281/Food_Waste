@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Available food{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Available surplus food</h1>
+  <form class="d-flex gap-2" method="get"><input class="form-control" name="q" value="{{ q }}" placeholder="Search"><button class="btn btn-outline-secondary">Search</button></form></div>
+<p class="text-muted small">Only food that is still within its “safe to eat until” time is listed. Once requested by one NGO it disappears for everyone else.</p>
+<div class="row g-3">
+{% for d in page %}
+  <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body d-flex flex-column">
+    <div class="d-flex justify-content-between"><h2 class="h6">{{ d.item_name }}</h2><span class="badge bg-success">Available</span></div>
+    <p class="mb-1"><strong>{{ d.quantity|num }} {{ d.unit }}</strong> · ≈ {{ d.estimated_meals }} meals</p>
+    <p class="small text-muted mb-1">From {{ d.provider.org_name }}</p>
+    <p class="small mb-1">📍 {{ d.pickup_address }}</p>
+    <p class="small mb-3 text-danger">Safe until {{ d.safe_until|date:"d M, H:i" }}</p>
+    <form method="post" action="{% url 'donation:request' d.pk %}" class="mt-auto">{% csrf_token %}
+      <input class="form-control form-control-sm mb-2" name="message" maxlength="300" placeholder="Optional message">
+      <button class="btn btn-brand w-100">Request this food</button></form>
+  </div></div></div>
+{% empty %}<div class="col-12"><div class="card"><div class="card-body text-center text-muted py-5">Nothing available right now. Check back soon.</div></div></div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

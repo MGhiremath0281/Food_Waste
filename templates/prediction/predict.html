@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Predict demand{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Predict demand</h1>
+{% if not model_ready %}<div class="alert alert-info">No trained model yet — predictions use the 7-day moving average until a model is trained.</div>{% endif %}
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card"><div class="card-body p-4">
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <p class="small text-muted mt-3 mb-0">Day of week: <strong id="dow-label">—</strong>. Past consumption is read automatically from your logs.</p>
+      <button class="btn btn-brand mt-3" type="submit">Predict</button>
+    </form></div></div></div>
+  <div class="col-lg-6">
+  {% if result %}
+    <div class="card border-success"><div class="card-body p-4">
+      <h2 class="h6 text-muted">{{ result.food_item.name }} · {{ result.get_meal_type_display }} · {{ result.target_date|date:"l, d M Y" }}</h2>
+      <div class="row text-center my-3">
+        <div class="col-6"><div class="kpi"><div class="label">Predicted</div><div class="value">{{ result.predicted_qty|num }} <small>{{ result.food_item.unit }}</small></div></div></div>
+        <div class="col-6"><div class="kpi"><div class="label">Recommended to prepare</div><div class="value text-success">{{ result.recommended_qty|num }} <small>{{ result.food_item.unit }}</small></div></div></div>
+      </div>
+      <p class="mb-1 small">Includes a <strong>{{ result.buffer_pct|num }}%</strong> safety buffer. Method: <span class="badge bg-{{ result.method|badge }}">{{ result.get_method_display }}</span></p>
+      {% if result.method == 'MOVING_AVERAGE' %}<p class="small text-muted">Fell back to the moving average (little history or no trained model).</p>{% endif %}
+      <p class="small text-muted mb-0">Saved — the actual quantity is filled in automatically when you log that meal.</p>
+    </div></div>
+    <div class="card mt-3"><div class="card-header">Last 7 recorded days</div><table class="table table-sm mb-0">
+      <thead><tr><th>Date</th><th class="text-end">Headcount</th><th class="text-end">Consumed</th></tr></thead>
+      {% for h in history %}<tr><td>{{ h.date|date:"D d M" }}</td><td class="text-end">{{ h.headcount }}</td><td class="text-end">{{ h.consumed_qty|num }}</td></tr>{% endfor %}</table></div>
+  {% else %}
+    <div class="card"><div class="card-body text-muted">Fill in the form to get tomorrow's recommended quantity.</div></div>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

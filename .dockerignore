@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.venv
+__pycache__
+*.pyc
+*.sqlite3
+staticfiles
+artifacts/*.joblib
+artifacts/*.json
+backup*.sql
+docs
+README.md

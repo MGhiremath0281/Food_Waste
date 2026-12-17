@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Model{% endblock %}
+{% block banner %}{% if latest.includes_synthetic %}{% include "partials/synthetic_banner.html" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Demand model</h1>
+  {% if user.role == 'ADMIN' %}<form method="post" action="{% url 'prediction:retrain' %}">{% csrf_token %}<button class="btn btn-brand">Retrain now</button></form>{% endif %}
+</div>
+{% if latest %}
+<div class="card mb-4"><div class="card-body">
+  <p class="mb-2">Random Forest regressor · {{ latest.n_estimators }} trees · trained {{ latest.trained_at|date:"d M Y H:i" }}.
+    Time-based split: train <strong>{{ latest.train_start|date:"d M Y" }} → {{ latest.train_end|date:"d M Y" }}</strong> ({{ latest.n_train }} rows),
+    test <strong>{{ latest.test_start|date:"d M Y" }} → {{ latest.test_end|date:"d M Y" }}</strong> ({{ latest.n_test }} rows). No random shuffling.</p>
+  <div class="table-responsive"><table class="table align-middle mb-2">
+    <thead><tr><th>Model</th><th class="text-end">MAE ↓</th><th class="text-end">RMSE ↓</th><th class="text-end">R² ↑</th></tr></thead>
+    <tbody>
+      <tr class="table-success"><td><strong>Random Forest</strong></td><td class="text-end">{{ latest.rf_mae|floatformat:3 }}</td><td class="text-end">{{ latest.rf_rmse|floatformat:3 }}</td><td class="text-end">{{ latest.rf_r2|floatformat:3 }}</td></tr>
+      <tr><td>7-day moving average (baseline)</td><td class="text-end">{{ latest.base_mae|floatformat:3 }}</td><td class="text-end">{{ latest.base_rmse|floatformat:3 }}</td><td class="text-end">{{ latest.base_r2|floatformat:3 }}</td></tr>
+    </tbody></table></div>
+  <p class="mb-0">MAE improvement over baseline: <strong>{{ latest.mae_improvement_pct|floatformat:1 }}%</strong>.
+    With fewer than the configured minimum days of history for an item, the system automatically falls back to the moving average.</p>
+</div></div>
+<div class="card"><div class="card-header">Training history</div><table class="table table-sm mb-0">
+  <thead><tr><th>When</th><th class="text-end">Train</th><th class="text-end">Test</th><th class="text-end">RF MAE</th><th class="text-end">Baseline MAE</th><th>Data</th></tr></thead>
+  {% for r in runs %}<tr><td>{{ r.trained_at|date:"d M Y H:i" }}</td><td class="text-end">{{ r.n_train }}</td><td class="text-end">{{ r.n_test }}</td><td class="text-end">{{ r.rf_mae|floatformat:3 }}</td><td class="text-end">{{ r.base_mae|floatformat:3 }}</td><td>{% if r.includes_synthetic %}<span class="badge bg-warning text-dark">synthetic</span>{% else %}real{% endif %}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="alert alert-info">No model has been trained yet.</div>{% endif %}
+{% endblock %}

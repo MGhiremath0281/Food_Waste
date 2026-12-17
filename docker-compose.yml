@@ -1,0 +1,85 @@
+name: foodwaste
+
+x-app-env: &app-env
+  SECRET_KEY: ${SECRET_KEY:-insecure-dev-key-change-me}
+  DEBUG: ${DEBUG:-False}
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,0.0.0.0}
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+  TIME_ZONE: ${TIME_ZONE:-Asia/Kolkata}
+  SECURE_COOKIES: ${SECURE_COOKIES:-False}
+  DB_ENGINE: mysql
+  DB_NAME: ${DB_NAME:-foodwaste}
+  DB_USER: ${DB_USER:-foodwaste}
+  DB_PASSWORD: ${DB_PASSWORD:-foodwaste_pass}
+  DB_HOST: db
+  DB_PORT: "3306"
+  SAFETY_BUFFER_PCT: ${SAFETY_BUFFER_PCT:-10}
+  EXPIRY_ALERT_DAYS: ${EXPIRY_ALERT_DAYS:-3}
+  MIN_HISTORY_DAYS: ${MIN_HISTORY_DAYS:-14}
+  SEED_DEMO: ${SEED_DEMO:-1}
+  FORCE_RETRAIN: ${FORCE_RETRAIN:-0}
+  MODEL_DIR: /app/artifacts
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-foodwaste}
+      MYSQL_USER: ${DB_USER:-foodwaste}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-foodwaste_pass}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+      TZ: ${TIME_ZONE:-Asia/Kolkata}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  web:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *app-env
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-3}
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    volumes:
+      - model_data:/app/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=4).status == 200 else 1)"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+      start_period: 180s
+
+  # Run the test-suite against real MySQL:  docker compose --profile test run --rm tests
+  tests:
+    profiles: ["test"]
+    build: .
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *app-env
+      DB_USER: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+      MODEL_DIR: /tmp/test-artifacts
+    entrypoint: []
+    command: ["sh", "-c", "python manage.py wait_for_db && python manage.py test --noinput -v 2"]
+
+volumes:
+  mysql_data:
+  model_data:

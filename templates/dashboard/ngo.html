@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}NGO dashboard{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{{ user.ngo_profile.org_name }}</h1>
+{% if not d.approved %}
+  <div class="alert alert-warning">Your NGO is <strong>{{ d.status|lower }}</strong>. You can request food once an administrator approves it.</div>
+{% else %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Food available now</div><div class="value">{{ d.available_count }}</div><a class="small" href="{% url 'donation:browse' %}">Browse</a></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Requested</div><div class="value">{{ d.by_status.REQUESTED|default:0 }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Accepted</div><div class="value">{{ d.by_status.ACCEPTED|default:0 }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Meals collected</div><div class="value text-success">{{ d.meals_collected }}</div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Newly available</div><ul class="list-group list-group-flush">
+    {% for x in d.available %}<li class="list-group-item d-flex justify-content-between"><span>{{ x.item_name }} <small class="text-muted">· {{ x.quantity|num }} {{ x.unit }} · {{ x.provider.org_name }}</small></span><a href="{% url 'donation:detail' x.pk %}">View</a></li>
+    {% empty %}<li class="list-group-item text-muted">Nothing available right now.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">My latest requests</div><ul class="list-group list-group-flush">
+    {% for x in d.recent %}<li class="list-group-item d-flex justify-content-between"><a href="{% url 'donation:detail' x.pk %}">{{ x.item_name }}</a><span class="badge bg-{{ x.status|badge }}">{{ x.get_status_display }}</span></li>
+    {% empty %}<li class="list-group-item text-muted">No requests yet.</li>{% endfor %}</ul></div></div>
+</div>
+{% endif %}
+{% endblock %}

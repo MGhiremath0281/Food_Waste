@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Prediction accuracy{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Predicted vs actual</h1>
+{% if summary %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="label">Evaluated (30d)</div><div class="value">{{ summary.count }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="label">Mean abs. error</div><div class="value">{{ summary.mae|floatformat:2 }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="label">Avg. % error</div><div class="value">{{ summary.mape|floatformat:1 }}%</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="label">Bias</div><div class="value">{{ summary.bias|floatformat:2 }}</div></div></div></div>
+</div>{% endif %}
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4"><select class="form-select" name="item"><option value="">All items</option>
+    {% for i in items %}<option value="{{ i.pk }}" {% if item_id == i.pk|stringformat:"s" %}selected{% endif %}>{{ i.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-4 d-flex align-items-center"><div class="form-check"><input class="form-check-input" type="checkbox" name="evaluated" value="1" id="ev" {% if only_actual %}checked{% endif %}><label class="form-check-label" for="ev">Only with actuals</label></div></div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Date</th><th>Meal</th><th>Item</th><th class="text-end">Headcount</th><th class="text-end">Predicted</th><th class="text-end">Recommended</th><th class="text-end">Actual</th><th class="text-end">Error</th><th>Method</th></tr></thead><tbody>
+  {% for p in page %}<tr><td>{{ p.target_date|date:"d M Y" }}</td><td>{{ p.get_meal_type_display }}</td><td>{{ p.food_item.name }}</td>
+    <td class="text-end">{{ p.expected_headcount }}</td><td class="text-end">{{ p.predicted_qty|num }}</td><td class="text-end">{{ p.recommended_qty|num }}</td>
+    <td class="text-end">{% if p.actual_qty != None %}{{ p.actual_qty|num }}{% else %}<span class="text-muted">pending</span>{% endif %}</td>
+    <td class="text-end">{% if p.pct_error != None %}{{ p.pct_error|floatformat:1 }}%{% else %}—{% endif %}</td>
+    <td><span class="badge bg-{{ p.method|badge }}">{{ p.get_method_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="9" class="text-center text-muted py-4">No predictions yet.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

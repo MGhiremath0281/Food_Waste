@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Tomorrow's plan{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Plan for {{ date|date:"l, d M Y" }}</h1>
+  <form method="post">{% csrf_token %}<button class="btn btn-brand">Generate / refresh plan</button></form></div>
+<p class="text-muted small">Headcount is estimated from the last same-weekday records. For exact control use <a href="{% url 'prediction:predict' %}">Predict demand</a>.</p>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Meal</th><th>Item</th><th class="text-end">Headcount</th><th class="text-end">Predicted</th><th class="text-end">Prepare</th><th>Method</th></tr></thead><tbody>
+  {% for p in predictions %}<tr><td>{{ p.get_meal_type_display }}</td><td>{{ p.food_item.name }}</td><td class="text-end">{{ p.expected_headcount }}</td>
+    <td class="text-end">{{ p.predicted_qty|num }}</td><td class="text-end"><strong>{{ p.recommended_qty|num }} {{ p.food_item.unit }}</strong></td>
+    <td><span class="badge bg-{{ p.method|badge }}">{{ p.get_method_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No plan yet — click “Generate / refresh plan”.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Expiry alerts{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 m-0">Expiry &amp; stock alerts</h1>
+  <span class="text-muted">Alert window: {{ days }} days · Value at risk: <strong>{{ at_risk|money }}</strong></span>
+</div>
+{% if suggestions %}
+<div class="card mb-4 border-warning"><div class="card-body">
+  <h2 class="h6">FEFO suggestions — use these first</h2>
+  <ul class="mb-0">{% for s in suggestions %}<li>{{ s.text }}</li>{% endfor %}</ul>
+</div></div>
+{% endif %}
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header bg-warning-subtle">Expiring within {{ days }} days ({{ expiring|length }})</div>
+    <ul class="list-group list-group-flush">
+      {% for i in expiring %}<li class="list-group-item d-flex justify-content-between"><span>{{ i.name }} · {{ i.quantity|num }} {{ i.unit }}</span><span class="badge bg-warning text-dark">{{ i.days_to_expiry }}d</span></li>
+      {% empty %}<li class="list-group-item text-muted">Nothing expiring soon.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header bg-danger-subtle">Expired, still in stock ({{ expired|length }})</div>
+    <ul class="list-group list-group-flush">
+      {% for i in expired %}<li class="list-group-item d-flex justify-content-between"><span>{{ i.name }} · {{ i.quantity|num }} {{ i.unit }}</span><span class="text-danger small">expired {{ i.expiry_date|date:"d M" }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">No expired stock.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header bg-info-subtle">Low stock ({{ low_stock|length }})</div>
+    <ul class="list-group list-group-flush">
+      {% for i in low_stock %}<li class="list-group-item d-flex justify-content-between"><span>{{ i.name }}</span><span>{{ i.quantity|num }} {{ i.unit }} <small class="text-muted">(min {{ i.low_stock_threshold|num }})</small></span></li>
+      {% empty %}<li class="list-group-item text-muted">All stock levels are healthy.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Use order (FEFO — earliest expiry first)</div>
+    <ol class="list-group list-group-numbered list-group-flush">
+      {% for i in fefo %}<li class="list-group-item">{{ i.name }} <small class="text-muted">· {{ i.quantity|num }} {{ i.unit }} · exp {{ i.expiry_date|date:"d M Y" }}</small></li>
+      {% empty %}<li class="list-group-item text-muted">No stock.</li>{% endfor %}</ol></div></div>
+</div>
+{% endblock %}

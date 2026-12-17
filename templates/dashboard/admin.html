@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Admin dashboard{% endblock %}
+{% block banner %}{% if d.latest_run.includes_synthetic %}{% include "partials/synthetic_banner.html" %}{% endif %}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Platform overview <small class="text-muted">· last {{ d.days }} days</small></h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Users</div><div class="value">{{ d.counts.users }}</div><small class="text-muted">{{ d.counts.providers }} providers · {{ d.counts.ngos }} approved NGOs</small></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Waste cost (all)</div><div class="value text-danger">{{ d.kpis.waste_cost|money }}</div><small class="text-muted">{{ d.kpis.waste_pct|floatformat:1 }}% of prepared</small></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Meals donated</div><div class="value">{{ d.kpis.meals_donated }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Est. savings</div><div class="value text-success">{{ d.kpis.savings|money }}</div></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>NGOs awaiting approval ({{ d.counts.pending_ngos }})</span><a class="small" href="{% url 'accounts:ngo_list' %}">Manage</a></div>
+    <ul class="list-group list-group-flush">{% for n in d.pending_ngos %}<li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>{{ n.org_name }}<br><small class="text-muted">{{ n.registration_no }}</small></span>
+      <form method="post" action="{% url 'accounts:ngo_decision' n.pk %}">{% csrf_token %}<input type="hidden" name="next" value="/">
+        <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+        <button name="action" value="reject" class="btn btn-sm btn-outline-danger">Reject</button></form></li>
+      {% empty %}<li class="list-group-item text-muted">No pending NGOs.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-3"><div class="card h-100"><div class="card-header">Donations by status</div><ul class="list-group list-group-flush">
+    {% for k, v in d.donation_status.items %}<li class="list-group-item d-flex justify-content-between"><span class="badge bg-{{ k|badge }}">{{ k }}</span><strong>{{ v }}</strong></li>{% empty %}<li class="list-group-item text-muted">None yet.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-3"><div class="card h-100"><div class="card-header">Latest model</div><div class="card-body small">
+    {% if d.latest_run %}RF MAE <strong>{{ d.latest_run.rf_mae|floatformat:2 }}</strong> vs baseline {{ d.latest_run.base_mae|floatformat:2 }}<br>R² {{ d.latest_run.rf_r2|floatformat:3 }}<br>
+      <a href="{% url 'prediction:model_info' %}">Details / retrain</a>{% else %}Not trained.{% endif %}</div></div></div>
+</div>
+{% include "dashboard/_charts.html" %}
+{% endblock %}
+{% block scripts %}{% include "dashboard/_charts_js.html" %}{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Waste reports{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Waste reports</h1>
+  <form class="d-flex gap-2" method="get">
+    <select class="form-select" name="mode" onchange="this.form.submit()">
+      <option value="daily" {% if mode == 'daily' %}selected{% endif %}>Daily</option>
+      <option value="monthly" {% if mode == 'monthly' %}selected{% endif %}>Monthly</option></select>
+    {% if mode == 'daily' %}<input class="form-control" type="date" name="date" value="{{ date|date:'Y-m-d' }}">
+    {% else %}<input class="form-control" type="month" name="month" value="{{ month }}">{% endif %}
+    <button class="btn btn-brand">Go</button>
+  </form>
+</div>
+{% with t=report.totals %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Prepared value</div><div class="value">{{ t.prepared_cost|money }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Consumed value</div><div class="value">{{ t.consumed_cost|money }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Wasted value</div><div class="value text-danger">{{ t.wasted_cost|money }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="label">Waste rate</div><div class="value">{{ t.waste_pct|floatformat:1 }}%</div></div></div></div>
+</div>
+{% endwith %}
+{% if mode == 'daily' %}
+<div class="card"><div class="card-header">Meals on {{ date|date:"d M Y" }}</div><div class="table-responsive"><table class="table mb-0 align-middle">
+  <thead><tr><th>Meal</th><th>Item</th><th class="text-end">Prepared</th><th class="text-end">Consumed</th><th class="text-end">Leftover</th><th class="text-end">Donated</th><th class="text-end">Wasted</th><th class="text-end">Waste %</th></tr></thead><tbody>
+  {% for l in report.logs %}<tr><td>{{ l.get_meal_type_display }}</td><td>{{ l.food_item.name }}</td><td class="text-end">{{ l.prepared_qty|num }}</td><td class="text-end">{{ l.consumed_qty|num }}</td><td class="text-end">{{ l.leftover_qty|num }}</td><td class="text-end">{{ l.donated_qty|num }}</td><td class="text-end">{{ l.wasted_qty|num }} {{ l.food_item.unit }}</td><td class="text-end">{{ l.waste_pct|floatformat:1 }}%</td></tr>
+  {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No logs for this day.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% else %}
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card"><div class="card-body"><h2 class="h6">Daily waste value (₹) — {{ report.start|date:"F Y" }}</h2><div class="chart-box"><canvas id="monthChart"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-body"><h2 class="h6">Top wasted items</h2>
+    <ol class="list-group list-group-numbered list-group-flush">
+      {% for r in report.top %}<li class="list-group-item d-flex justify-content-between"><span>{{ r.food_item__name }} <small class="text-muted">{{ r.qty|num }} {{ r.food_item__unit }}</small></span><strong>{{ r.cost|money }}</strong></li>
+      {% empty %}<li class="list-group-item text-muted">No waste recorded.</li>{% endfor %}</ol></div></div></div>
+</div>
+{{ report.labels|json_script:"m-labels" }}{{ report.waste_cost|json_script:"m-values" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if mode == 'monthly' %}<script>
+FW.bar('monthChart', FW.data('m-labels'), FW.data('m-values'), 'Waste (₹)', FW.palette.red);
+</script>{% endif %}{% endblock %}

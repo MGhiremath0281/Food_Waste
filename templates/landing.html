@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Cook what people will eat{% endblock %}
+{% block content %}{% endblock %}
+{% block fullwidth %}
+<section class="hero">
+  <div class="container-xl">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="pill">AI-powered · built for canteens, hostels, restaurants &amp; hotels</span>
+        <h1 class="display-4 fw-bold mt-3">Cook what people will eat.<br><span class="grad">Donate what they won't.</span></h1>
+        <p class="lead mt-3">Predict tomorrow's demand, catch expiring stock before it spoils, track every gram of waste, and hand surplus food to verified NGOs — in one place.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-light btn-lg px-4" href="{% url 'accounts:register_provider' %}">Get started free</a>
+          <a class="btn btn-outline-light btn-lg px-4" href="{% url 'accounts:login' %}">Log in</a>
+        </div>
+        <div class="d-flex gap-4 mt-5 hero-stats">
+          <div><strong>7-day</strong><span>baseline beaten</span></div>
+          <div><strong>FEFO</strong><span>expiry guidance</span></div>
+          <div><strong>0</strong><span>double-claimed meals</span></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="mock card-glass">
+          <div class="d-flex justify-content-between mb-3"><strong>Tomorrow's plan</strong><span class="badge bg-light text-dark">Random Forest</span></div>
+          <div class="mock-row"><span>🍚 Rice · Lunch</span><b>62.4 kg</b></div>
+          <div class="mock-row"><span>🍛 Dal · Lunch</span><b>31.8 kg</b></div>
+          <div class="mock-row"><span>🫓 Chapati · Dinner</span><b>905 pcs</b></div>
+          <div class="mock-row"><span>☕ Tea · Snacks</span><b>41.2 l</b></div>
+          <div class="mock-bars mt-3"><i style="height:35%"></i><i style="height:60%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:30%"></i><i style="height:72%"></i></div>
+          <small class="d-block mt-2 opacity-75">Includes a configurable safety buffer</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5"><div class="container-xl">
+  <div class="text-center mb-5"><h2 class="fw-bold">Everything between the pantry and the plate</h2>
+    <p class="text-muted">Six connected modules, one dashboard.</p></div>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico">📈</div><h3>Demand prediction</h3><p>Random Forest on weekday, headcount, holiday, exam and event signals, compared against a 7-day moving average. Falls back automatically when history is thin.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico">📦</div><h3>Smart inventory</h3><p>Track quantity, cost, purchase and expiry dates with low-stock warnings.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico">⏰</div><h3>Expiry alerts</h3><p>See what expires within your window and which batch to use first (FEFO).</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico">🗑️</div><h3>Waste tracking</h3><p>Prepared, consumed and leftover per meal, with daily and monthly reports.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico">🤝</div><h3>Safe donations</h3><p>Surplus listed with a “safe to eat until” time. Expired food disappears; two NGOs can never claim the same food.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="feature"><div class="ico">📊</div><h3>Live dashboards</h3><p>Consumption, waste, predicted vs actual, top wasted items, meals donated and savings.</p></div></div>
+  </div>
+</div></section>
+
+<section class="py-5 bg-white"><div class="container-xl">
+  <div class="text-center mb-5"><h2 class="fw-bold">How it works</h2></div>
+  <div class="row g-4 text-center">
+    <div class="col-md-3"><div class="step">1</div><h3 class="h6 mt-3">Log meals</h3><p class="text-muted small">Record prepared, consumed and leftover quantities.</p></div>
+    <div class="col-md-3"><div class="step">2</div><h3 class="h6 mt-3">Get a plan</h3><p class="text-muted small">Receive tomorrow's recommended quantity per item.</p></div>
+    <div class="col-md-3"><div class="step">3</div><h3 class="h6 mt-3">Donate surplus</h3><p class="text-muted small">List leftovers; approved NGOs request them.</p></div>
+    <div class="col-md-3"><div class="step">4</div><h3 class="h6 mt-3">See the savings</h3><p class="text-muted small">Watch waste fall and meals donated rise.</p></div>
+  </div>
+</div></section>
+
+<section class="py-5"><div class="container-xl">
+  <div class="text-center mb-5"><h2 class="fw-bold">Made for three kinds of users</h2></div>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="role"><h3>🍽️ Food providers</h3><p>Manage inventory, predict demand, track waste and list donations.</p><a href="{% url 'accounts:register_provider' %}">Register your kitchen →</a></div></div>
+    <div class="col-md-4"><div class="role"><h3>💚 NGOs</h3><p>Browse safe surplus food nearby, request it and track pickup status.</p><a href="{% url 'accounts:register_ngo' %}">Register your NGO →</a></div></div>
+    <div class="col-md-4"><div class="role"><h3>🛡️ Admins</h3><p>Approve NGOs, manage users and see platform-wide analytics.</p><a href="{% url 'accounts:login' %}">Admin login →</a></div></div>
+  </div>
+</div></section>
+
+<section class="cta"><div class="container-xl text-center">
+  <h2 class="fw-bold">Less waste. More meals served.</h2>
+  <a class="btn btn-light btn-lg px-5 mt-3" href="{% url 'accounts:register_provider' %}">Start now</a>
+</div></section>
+{% endblock %}

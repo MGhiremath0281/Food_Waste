@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}My requests{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">My requests</h1>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Item</th><th>Provider</th><th>Quantity</th><th>Safe until</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for d in page %}<tr><td><a href="{% url 'donation:detail' d.pk %}">{{ d.item_name }}</a></td><td>{{ d.provider.org_name }}</td><td>{{ d.quantity|num }} {{ d.unit }}</td>
+    <td>{{ d.safe_until|date:"d M, H:i" }}</td><td><span class="badge bg-{{ d.status|badge }}">{{ d.get_status_display }}</span></td>
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'donation:detail' d.pk %}">Details</a>
+    {% if d.status == 'REQUESTED' %}<form class="d-inline" method="post" action="{% url 'donation:cancel_request' d.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">You have not requested any food yet.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

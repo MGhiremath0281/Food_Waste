@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-9">
+  <div class="card"><div class="card-body p-4">
+    <h1 class="h4 mb-1">{{ title }}</h1>
+    <p class="text-muted small">Saving a log also feeds the demand-prediction history and fills in the actual quantity of any earlier prediction for the same meal.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="mt-4 d-flex gap-2"><button class="btn btn-brand" type="submit">Save</button>
+        <a class="btn btn-outline-secondary" href="{% url cancel_url %}">Cancel</a></div>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

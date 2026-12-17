@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Ingredients{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Ingredients <small class="text-muted">(sorted First-Expired-First-Out)</small></h1>
+  <a class="btn btn-brand" href="{% url 'inventory:ingredient_create' %}">+ Add ingredient</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search ingredient"></div>
+  <div class="col-md-4"><select class="form-select" name="filter">
+    <option value="all" {% if filter == 'all' %}selected{% endif %}>All</option>
+    <option value="expiring" {% if filter == 'expiring' %}selected{% endif %}>Expiring within {{ days }} days</option>
+    <option value="expired" {% if filter == 'expired' %}selected{% endif %}>Expired</option>
+    <option value="low" {% if filter == 'low' %}selected{% endif %}>Low stock</option></select></div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Name</th><th>Quantity</th><th>Cost/unit</th><th>Purchased</th><th>Expires</th><th>Flags</th><th></th></tr></thead>
+  <tbody>
+  {% for i in page %}
+    <tr>
+      <td><strong>{{ i.name }}</strong></td>
+      <td>{{ i.quantity|num }} {{ i.unit }}</td><td>{{ i.cost_per_unit|money }}</td>
+      <td>{{ i.purchase_date|date:"d M Y" }}</td><td>{{ i.expiry_date|date:"d M Y" }}</td>
+      <td>
+        {% if i.quantity > 0 %}
+          {% if i.is_expired %}<span class="badge bg-danger">Expired</span>
+          {% elif i.days_to_expiry <= days %}<span class="badge bg-warning text-dark">{{ i.days_to_expiry }}d left</span>{% endif %}
+        {% endif %}
+        {% if i.is_low_stock %}<span class="badge bg-info text-dark">Low stock</span>{% endif %}
+      </td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'inventory:ingredient_update' i.pk %}">Edit</a>
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'inventory:ingredient_delete' i.pk %}">Delete</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No ingredients found.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

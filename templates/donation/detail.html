@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ donation.item_name }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card"><div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-start">
+      <h1 class="h4">{{ donation.item_name }}</h1><span class="badge fs-6 bg-{{ donation.status|badge }}">{{ donation.get_status_display }}</span></div>
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Quantity</dt><dd class="col-sm-8">{{ donation.quantity|num }} {{ donation.unit }} (≈ {{ donation.estimated_meals }} meals)</dd>
+      <dt class="col-sm-4">Provider</dt><dd class="col-sm-8">{{ donation.provider.org_name }}</dd>
+      <dt class="col-sm-4">Pickup address</dt><dd class="col-sm-8">{{ donation.pickup_address }}</dd>
+      <dt class="col-sm-4">Safe to eat until</dt><dd class="col-sm-8 {% if donation.is_lapsed %}text-danger{% endif %}">{{ donation.safe_until|date:"l, d M Y H:i" }}</dd>
+      <dt class="col-sm-4">Requested by</dt><dd class="col-sm-8">{{ donation.claimed_by.org_name|default:"—" }}</dd>
+      <dt class="col-sm-4">Estimated value</dt><dd class="col-sm-8">{{ donation.value|money }}</dd>
+    </dl>
+  </div></div></div>
+  <div class="col-lg-5">
+    {% if user.role == 'PROVIDER' %}
+      <div class="card"><div class="card-body"><h2 class="h6">Actions</h2>
+        {% if donation.status == 'REQUESTED' %}
+          <form method="post" action="{% url 'donation:respond' donation.pk %}" class="d-flex gap-2">{% csrf_token %}
+            <button name="action" value="accept" class="btn btn-success">Accept request</button>
+            <button name="action" value="reject" class="btn btn-outline-danger">Reject</button></form>
+        {% elif donation.status == 'ACCEPTED' %}
+          <form method="post" action="{% url 'donation:respond' donation.pk %}">{% csrf_token %}
+            <button name="action" value="collected" class="btn btn-brand">Mark as collected</button></form>
+        {% elif donation.status == 'AVAILABLE' %}
+          <a class="btn btn-outline-primary" href="{% url 'donation:update' donation.pk %}">Edit</a>
+          <a class="btn btn-outline-danger" href="{% url 'donation:delete' donation.pk %}">Delete</a>
+        {% elif donation.status == 'EXPIRED' %}
+          <p class="text-muted small">This food passed its safe-until time and is hidden from NGOs.</p>
+          <a class="btn btn-outline-danger btn-sm" href="{% url 'donation:delete' donation.pk %}">Delete listing</a>
+        {% else %}<p class="text-muted mb-0">Completed. 🎉</p>{% endif %}
+      </div></div>
+    {% elif user.role == 'NGO' %}
+      <div class="card"><div class="card-body"><h2 class="h6">Your request</h2>
+        {% if donation.status == 'AVAILABLE' %}
+          <form method="post" action="{% url 'donation:request' donation.pk %}">{% csrf_token %}
+            <input class="form-control mb-2" name="message" maxlength="300" placeholder="Optional message"><button class="btn btn-brand w-100">Request this food</button></form>
+        {% elif donation.status == 'REQUESTED' %}
+          <p>Waiting for the provider to accept.</p>
+          <form method="post" action="{% url 'donation:cancel_request' donation.pk %}">{% csrf_token %}<button class="btn btn-outline-danger">Cancel request</button></form>
+        {% elif donation.status == 'ACCEPTED' %}<p class="mb-0 text-success">Accepted — please collect before {{ donation.safe_until|date:"H:i" }}.</p>
+        {% elif donation.status == 'COLLECTED' %}<p class="mb-0">Collected. Thank you!</p>
+        {% else %}<p class="mb-0 text-danger">This food has expired.</p>{% endif %}
+      </div></div>
+    {% endif %}
+    {% if user.role != 'NGO' %}
+    <div class="card mt-3"><div class="card-header">Request history</div><ul class="list-group list-group-flush">
+      {% for r in requests %}<li class="list-group-item d-flex justify-content-between"><span>{{ r.ngo.org_name }}<br><small class="text-muted">{{ r.requested_at|date:"d M H:i" }}{% if r.message %} · “{{ r.message }}”{% endif %}</small></span><span class="badge bg-{{ r.status|badge }} align-self-start">{{ r.get_status_display }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">No requests yet.</li>{% endfor %}</ul></div>
+    {% endif %}
+  </div>
+</div>
+<a class="btn btn-link mt-3" href="javascript:history.back()">← Back</a>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% load static ui %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart Food Waste{% endblock %} · FoodWaste AI</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-brand">
+  <div class="container-xl">
+    <a class="navbar-brand" href="{% url 'dashboard:home' %}">🌱 FoodWaste<span class="opacity-75">AI</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      {% if user.is_authenticated %}
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:home' %}">Dashboard</a></li>
+        {% if user.role == 'PROVIDER' %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Inventory</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'inventory:ingredient_list' %}">Ingredients</a></li>
+            <li><a class="dropdown-item" href="{% url 'inventory:expiry_alerts' %}">Expiry alerts</a></li>
+            <li><a class="dropdown-item" href="{% url 'inventory:fooditem_list' %}">Menu items</a></li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Waste</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'waste:log_list' %}">Waste logs</a></li>
+            <li><a class="dropdown-item" href="{% url 'waste:log_create' %}">Log today's meal</a></li>
+            <li><a class="dropdown-item" href="{% url 'waste:reports' %}">Reports</a></li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Prediction</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'prediction:predict' %}">Predict demand</a></li>
+            <li><a class="dropdown-item" href="{% url 'prediction:plan' %}">Tomorrow's plan</a></li>
+            <li><a class="dropdown-item" href="{% url 'prediction:history' %}">Accuracy</a></li>
+            <li><a class="dropdown-item" href="{% url 'prediction:model_info' %}">Model</a></li>
+            <li><a class="dropdown-item" href="{% url 'prediction:settings' %}">Settings</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'donation:my_donations' %}">Donations</a></li>
+        {% elif user.role == 'NGO' %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'donation:browse' %}">Available food</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'donation:my_requests' %}">My requests</a></li>
+        {% elif user.role == 'ADMIN' %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:user_list' %}">Users</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:ngo_list' %}">NGO approvals</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'donation:all' %}">Donations</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'prediction:model_info' %}">Model</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Django admin</a></li>
+        {% endif %}
+      </ul>
+      <div class="d-flex align-items-center text-white gap-2">
+        <span class="small">{{ user.username }} <span class="badge bg-light text-dark">{{ user.get_role_display }}</span></span>
+        <form method="post" action="{% url 'accounts:logout' %}" class="m-0">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-light" type="submit">Log out</button>
+        </form>
+      </div>
+      {% else %}
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:register_ngo' %}">For NGOs</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Log in</a></li>
+        <li class="nav-item ms-lg-2"><a class="btn btn-light btn-sm mt-1" href="{% url 'accounts:register_provider' %}">Get started</a></li>
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+{% block banner %}{% endblock %}
+<main class="container-xl {% block mainclass %}py-4{% endblock %}">
+  {% for message in messages %}
+  <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+    {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% block fullwidth %}{% endblock %}
+<footer class="container-xl pb-4 text-center">AI-Powered Smart Food Waste Prediction &amp; Management System · demo data is synthetic</footer>
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/chart.umd.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
